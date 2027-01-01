@@ -516,10 +516,13 @@ def main():
         if args.subcommand == "read":
             filters = []
             for filter_str in args.filters:
+                field, separator, regex = filter_str.partition("=")
+                if not separator or not field:
+                    parser_read.error(f"malformed filter string: {filter_str!r}")
                 try:
-                    field, regex = filter_str.split("=")
-                except ValueError:
-                    parser_read.error("malformed filter string: {}".format(repr(field)))
+                    re.compile(regex)
+                except re.error as e:
+                    parser_read.error(f"invalid regex in filter {filter_str!r}: {e}")
                 filters.append((field, regex))
             sorts = []
             for sort_str in args.sorts:
